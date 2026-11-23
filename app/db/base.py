@@ -28,3 +28,6 @@ from app.models.panel_refresh_token import RdlPanelRefreshToken  # noqa: F401
 from app.models.depot_day_close import RdlDepotDayClose  # noqa: F401
 from app.models.depot_daily_activity import RdlDepotDailyActivity  # noqa: F401
 from app.models.performance_report_daily import RdlPerformanceReportDaily  # noqa: F401
+from app.models.auto_notice_rule import RdlAutoNoticeRule, RdlAutoNoticeRuleRun  # noqa: F401
+from app.models.depot_notice import RdlDepotNotice, RdlDepotNoticeTarget  # noqa: F401
+from app.models.email import RdlEmailContact, RdlEmailTemplate, RdlEmailTemplateAttachment  # noqa: F401
