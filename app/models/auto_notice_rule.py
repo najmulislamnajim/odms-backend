@@ -2,26 +2,15 @@ from datetime import date, time
 from decimal import Decimal
 
 from sqlalchemy import (
-    Boolean, CheckConstraint, Date, Enum, ForeignKey, Integer, Numeric, String, Text, Time,
+    Boolean, CheckConstraint, Date, ForeignKey, Integer, Numeric, String, Text, Time,
     UniqueConstraint, true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base_class import Base
 from app.db.mixins import TimestampMixin
-from app.models.enums import RuleBasedOn, RuleMetric, RunStatus
-
-
-def _str_enum(enum_cls, name: str) -> Enum:
-    """VARCHAR + CHECK enum that stores the value ("dcp"), not the name ("DCP")."""
-    return Enum(
-        enum_cls,
-        native_enum=False,
-        create_constraint=True,
-        length=10,
-        values_callable=lambda e: [m.value for m in e],
-        name=name,
-    )
+from app.models.enums import RuleBasedOn, RuleMetric, RunStatus, RULE_THRESHOLD_CHECK
+from app.db.types import str_enum
 
 
 class RdlAutoNoticeRule(Base, TimestampMixin):
@@ -29,22 +18,18 @@ class RdlAutoNoticeRule(Base, TimestampMixin):
 
     __tablename__ = "rdl_auto_notice_rule"
     __table_args__ = (
-        CheckConstraint(
-            "(metric IN ('dcp', 'ccp') AND threshold BETWEEN 0 AND 100)"
-            " OR (metric = 'inactive' AND threshold > 0)",
-            name="ck_auto_notice_rule_threshold",
-        ),
+        CheckConstraint(RULE_THRESHOLD_CHECK, name="ck_auto_notice_rule_threshold"),
         CheckConstraint("duration_minutes > 0", name="ck_auto_notice_rule_duration"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(100))
-    metric: Mapped[RuleMetric] = mapped_column(_str_enum(RuleMetric, "ck_auto_notice_rule_metric"))
+    metric: Mapped[RuleMetric] = mapped_column(str_enum(RuleMetric, "ck_auto_notice_rule_metric"))
     # Percent for dcp/ccp, minutes for inactive
     threshold: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     check_time: Mapped[time] = mapped_column(Time)
     based_on: Mapped[RuleBasedOn] = mapped_column(
-        _str_enum(RuleBasedOn, "ck_auto_notice_rule_based_on"),
+        str_enum(RuleBasedOn, "ck_auto_notice_rule_based_on"),
         server_default=RuleBasedOn.TODAY.value,
     )
     # How long the raised notice stays visible
@@ -72,7 +57,7 @@ class RdlAutoNoticeRuleRun(Base, TimestampMixin):
         Integer, ForeignKey("rdl_auto_notice_rule.id", ondelete="CASCADE")
     )
     run_date: Mapped[date] = mapped_column(Date)
-    status: Mapped[RunStatus] = mapped_column(_str_enum(RunStatus, "ck_auto_notice_rule_run_status"))
+    status: Mapped[RunStatus] = mapped_column(str_enum(RunStatus, "ck_auto_notice_rule_run_status"))
     notices_created: Mapped[int] = mapped_column(Integer, server_default="0")
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
 

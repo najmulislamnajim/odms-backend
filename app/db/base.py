@@ -31,3 +31,4 @@ from app.models.performance_report_daily import RdlPerformanceReportDaily  # noq
 from app.models.auto_notice_rule import RdlAutoNoticeRule, RdlAutoNoticeRuleRun  # noqa: F401
 from app.models.depot_notice import RdlDepotNotice, RdlDepotNoticeTarget  # noqa: F401
 from app.models.email import RdlEmailContact, RdlEmailTemplate, RdlEmailTemplateAttachment  # noqa: F401
+from app.models.auto_email_rule import RdlAutoEmailRule, RdlAutoEmailRuleCc, RdlAutoEmailRuleRun  # noqa: F401

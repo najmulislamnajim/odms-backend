@@ -15,3 +15,9 @@ class RuleBasedOn(str, enum.Enum):
 class RunStatus(str, enum.Enum):
     SUCCESS = "success"
     FAILED = "failed"
+    
+# Threshold unit depends on the metric; shared by every rule table
+RULE_THRESHOLD_CHECK = (
+    "(metric IN ('dcp', 'ccp') AND threshold BETWEEN 0 AND 100)"
+    " OR (metric = 'inactive' AND threshold > 0)"
+)
