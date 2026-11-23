@@ -24,6 +24,9 @@ class RplSalesInfoSap(Base, TimestampMixin):
     tp: Mapped[Decimal] = mapped_column(Numeric(18,2))
     vat: Mapped[Decimal] = mapped_column(Numeric(18,2))
     net_val: Mapped[Decimal] = mapped_column(Numeric(18,2))
+    # As received from SAP; validated and defaulted at transform, not here
+    dis_rate: Mapped[Decimal | None] = mapped_column(Numeric(5, 2), nullable=True)  # percent
+    dis_amount: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
     billing_type: Mapped[str] = mapped_column(String(4))
     plant: Mapped[str] = mapped_column(String(4))
     sales_org: Mapped[str] = mapped_column(String(4))

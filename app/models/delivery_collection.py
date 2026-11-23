@@ -54,6 +54,8 @@ class RdlDeliveryCollection(Base, TimestampMixin):
     cash_collection_latitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), nullable=True)
     cash_collection_longitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), nullable=True)
     invoice_value: Mapped[Decimal] = mapped_column(Numeric(18,2))
+    # Sum of line dis_amount
+    total_discount_value: Mapped[Decimal] = mapped_column(Numeric(18, 2), server_default="0")
     cash_collection_value: Mapped[Decimal | None] = mapped_column(Numeric(18,2), nullable=True)
     round_down: Mapped[Decimal | None] = mapped_column(Numeric(6,2), nullable=True)
     return_status:Mapped[bool] = mapped_column(Boolean, default=False)
