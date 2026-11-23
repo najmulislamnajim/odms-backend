@@ -25,3 +25,6 @@ from app.models.role import RdlRole  # noqa: F401
 from app.models.panel_user import RdlPanelUser, RdlPanelUserDepot  # noqa: F401
 from app.models.panel_credential import RdlPanelCredential  # noqa: F401
 from app.models.panel_refresh_token import RdlPanelRefreshToken  # noqa: F401
+from app.models.depot_day_close import RdlDepotDayClose  # noqa: F401
+from app.models.depot_daily_activity import RdlDepotDailyActivity  # noqa: F401
+from app.models.performance_report_daily import RdlPerformanceReportDaily  # noqa: F401
