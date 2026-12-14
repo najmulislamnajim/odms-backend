@@ -32,7 +32,7 @@ class RdlConveyance(Base, TimestampMixin):
     travel_duration_sec: Mapped[int | None] = mapped_column(Integer, nullable=True)
     cost: Mapped[Decimal | None] = mapped_column(Numeric(10,2), nullable=True)
     vehicle: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    start_image_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    end_image_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    start_image_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    end_image_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
     
     user: Mapped["RdlUserList"] = relationship(back_populates="conveyances")

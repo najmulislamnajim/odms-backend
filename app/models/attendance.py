@@ -32,8 +32,8 @@ class RdlAttendance(Base, TimestampMixin):
     end_longitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), nullable=True)
     late_time_sec: Mapped[int | None] = mapped_column(Integer, nullable=True)
     over_time_sec: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    start_image_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    end_image_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    start_image_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    end_image_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
     
     user: Mapped["RdlUserList"] = relationship(back_populates="attendances")
     

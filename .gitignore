@@ -15,3 +15,6 @@ wheels/
 logs/
 data/
 scripts/seed_credentials.py
+
+# VS Code Settings
+.vscode
