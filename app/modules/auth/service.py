@@ -17,6 +17,7 @@ from app.core.security import (
 )
 from app.modules.auth.schemas import LoginResponse
 from app.modules.auth import repository as auth_repo
+from app.modules.users import repository as users_repo
 
 # Checked against when the DA does not exist, so an unknown da_code takes as
 # long as a wrong password and response time does not reveal valid codes.
@@ -61,6 +62,11 @@ async def login(db: AsyncSession, da_code: str, password: str, force: bool) -> L
 
     if credential.is_locked:
         raise ForbiddenError("Account is locked. Contact admin.")
+    
+    # An inactive DA must not get tokens at all
+    da = await users_repo.get_da_by_code(db, da_code)
+    if da is None or not da.active:
+        raise ForbiddenError("Account is inactive. Contact admin.")
 
     if not credential.allow_multi_device:
         if not force and await auth_repo.has_active_da_session(db, da_code):
