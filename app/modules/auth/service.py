@@ -14,6 +14,7 @@ from app.core.security import (
     hash_password,
     hash_refresh_token,
     verify_password,
+    TokenType
 )
 from app.modules.auth.models import RdlRefreshToken, RdlUserCredential
 from app.modules.auth.schemas import LoginResponse
@@ -63,7 +64,7 @@ async def _revoke_all_sessions(db: AsyncSession, da_code: str) -> None:
 
 def _issue_tokens(db: AsyncSession, da_code: str) -> tuple[str, str]:
     """Create an access/refresh pair; only the refresh token's hash is stored."""
-    access_token = create_access_token(da_code)
+    access_token = create_access_token(da_code, TokenType.DA)
     refresh_token = generate_refresh_token()
     db.add(
         RdlRefreshToken(
@@ -132,7 +133,7 @@ async def refresh(db: AsyncSession, refresh_token: str) -> str:
     if credential is None or credential.is_locked:
         raise ForbiddenError("Account is locked. Contact admin.")
 
-    return create_access_token(stored.da_code)
+    return create_access_token(stored.da_code, TokenType.DA)
 
 
 async def logout(db: AsyncSession, refresh_token: str) -> None:

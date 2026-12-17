@@ -3,7 +3,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import decode_access_token
+from app.core.security import decode_access_token, TokenType
 from app.db.session import get_db
 from app.modules.users.models import RdlUserList
 
@@ -16,7 +16,7 @@ async def get_current_da(
 ) -> RdlUserList:
     """Extract and validate the JWT token, returning the current DA."""
     token = credentials.credentials
-    da_code = decode_access_token(token)
+    da_code = decode_access_token(token, TokenType.DA)
 
     if da_code is None:
         raise HTTPException(

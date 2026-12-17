@@ -1,4 +1,5 @@
 import jwt, hashlib, secrets
+from enum import StrEnum
 from pwdlib import PasswordHash
 from datetime import datetime, timedelta, timezone 
 
@@ -6,6 +7,11 @@ from app.core.config import settings
 
 # Initialize the hashing helper
 password_hash = PasswordHash.recommended()
+
+class TokenType(StrEnum):
+    """Who a token belongs to. DA and Panel share one secret, so this claim keeps them apart."""
+    DA = "da"
+    PANEL = "panel"
 
 def hash_password(password: str) -> str:
     """Hash a plain text password securely."""
@@ -15,28 +21,33 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a plain password against its hashed version."""
     return password_hash.verify(plain_password, hashed_password)
 
-def create_access_token(da_code: str) -> str:
-    """Create a signed JWT access token for an authenticated DA."""
+def create_access_token(subject: str, token_type: TokenType) -> str:
+    """Create a signed JWT. subject = da_code for DA, str(user.id) for panel."""
     now = datetime.now(timezone.utc)
-    expire = now + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
     payload = {
-        "sub": da_code,
+        "sub": subject,
+        "type": token_type.value,
         "iat": now, 
-        "exp": expire
+        "exp": now + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
     }
     return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
-def decode_access_token(token: str) -> str | None: 
-    """Decode and verify a JWT token. Returns da_code if valid, else None."""
+def decode_access_token(token: str, expected_type: TokenType) -> str | None: 
+    """Return the subject if the token is valid AND of the expected type, else None."""
     try: 
         payload = jwt.decode(
-            token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM]
-        )
-        return payload.get("sub")
-    except jwt.ExpiredSignatureError:
-        return None # token expired 
+            token,
+            settings.JWT_SECRET_KEY, 
+            algorithms=[settings.JWT_ALGORITHM],
+            # Reject tokens missing these, e.g. old tokens made before "type" existed
+            options={"require": ["exp", "sub", "type"]},
+        ) 
     except jwt.InvalidTokenError:
-        return None # invalid / tempered token 
+        return None
+    
+    if payload["type"] != expected_type:
+        return None
+    return payload["sub"]
     
 def generate_refresh_token() -> str:
     """Generate a cryptographically secure random refresh token."""
