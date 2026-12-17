@@ -15,7 +15,7 @@ from app.modules.auth.schemas import (
     RefreshRequest,
     RefreshResponse,
 )
-from app.schemas.response import APIResponse
+from app.core.response import APIResponse
 from app.modules.auth import service as auth_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])

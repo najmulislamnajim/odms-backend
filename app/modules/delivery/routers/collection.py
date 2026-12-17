@@ -12,7 +12,7 @@ from app.db.session import get_db
 from app.modules.auth.dependencies import get_current_da
 from app.modules.users.models import RdlUserList
 from app.modules.delivery.schemas.collection import CollectionRequest, PendingInvoice
-from app.schemas.response import APIResponse
+from app.core.response import APIResponse
 from app.modules.delivery.services import collection as collection_service
 
 router = APIRouter(prefix="/collections", tags=["collections"])
