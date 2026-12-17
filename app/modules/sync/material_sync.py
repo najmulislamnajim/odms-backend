@@ -1,4 +1,4 @@
-from app.sync.base_sync import bulk_upsert, fetch_from_sap
+from app.modules.sync.base_sync import bulk_upsert, fetch_from_sap
 
 MATERIAL_COLUMN_MAP = {
     "MATNR": "material_id",

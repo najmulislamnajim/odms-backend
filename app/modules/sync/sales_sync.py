@@ -1,6 +1,6 @@
 from datetime import date
 
-from app.sync.base_sync import bulk_upsert, fetch_from_sap
+from app.modules.sync.base_sync import bulk_upsert, fetch_from_sap
 
 SALES_COLUMN_MAP = {
     "BillingDocNo": "billing_doc_no",

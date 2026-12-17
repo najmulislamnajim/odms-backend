@@ -43,11 +43,11 @@ def run_all_syncs(sync_date: str | None = None):
     if sync_date is None:
         sync_date = date.today().isoformat()
 
-    from app.sync.material_sync import sync_material
-    from app.sync.customer_sync import sync_customer
-    from app.sync.sales_sync import sync_sales_info
-    from app.sync.delivery_info_sync import sync_delivery_info
-    from app.sync.transform import transform_deliveries
+    from app.modules.sync.material_sync import sync_material
+    from app.modules.sync.customer_sync import sync_customer
+    from app.modules.sync.sales_sync import sync_sales_info
+    from app.modules.sync.delivery_info_sync import sync_delivery_info
+    from app.modules.sync.transform import transform_deliveries
 
     results = {}
 

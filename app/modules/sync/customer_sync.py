@@ -1,7 +1,7 @@
 import psycopg2
 from datetime import date 
 from app.core.config import settings
-from app.sync.base_sync import bulk_upsert, unique_fetch_from_sap
+from app.modules.sync.base_sync import bulk_upsert, unique_fetch_from_sap
 
 
 

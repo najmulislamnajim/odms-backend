@@ -1,6 +1,6 @@
 import pytest
 
-from app.sync.material_sync import _clean
+from app.modules.sync.material_sync import _clean
 
 
 @pytest.mark.parametrize("sap_value, expected", [

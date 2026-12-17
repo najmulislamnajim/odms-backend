@@ -2,7 +2,7 @@ import psycopg2
 from psycopg2.extras import execute_values
 
 from app.core.config import settings
-from app.sync.sap_connection import get_sap_connection
+from app.modules.sync.sap_connection import get_sap_connection
 
 
 def _execute_sap_query(query: str, column_map: dict, params: tuple = ()):

@@ -1,10 +1,4 @@
 from app.db.base_class import Base  # noqa: F401
-
-from app.models.delivery_info_sap import RdlDeliveryInfoSap #noqa F401
-from app.models.sales_info_sap import RplSalesInfoSap #noqa F401
-from app.models.sync_log import RdlSyncLog  # noqa: F401
-from app.models.customer_sync_reject import RdlCustomerSyncReject  # noqa: F401
-from app.models.transform_skip import RdlTransformSkip  # noqa: F401
 from app.modules.auth.models import RdlPanelCredential, RdlPanelRefreshToken, RdlRefreshToken, RdlUserCredential  # noqa: F401
 from app.modules.delivery.models import RdlDeliveryCollection, RdlDeliveryReturnItem, RdlOverdue, RdlPaymentHistory, RdlReturnReason  # noqa: F401
 from app.modules.users.models import RdlUserHistory, RdlUserList, RplUserList  # noqa: F401
@@ -15,3 +9,4 @@ from app.modules.depot.models import RdlDepotDailyActivity, RdlDepotDayClose, Rd
 from app.modules.notice.models import RdlAutoNoticeRule, RdlAutoNoticeRuleRun, RdlDepotNotice, RdlDepotNoticeTarget  # noqa: F401
 from app.modules.email.models import RdlAutoEmailRule, RdlAutoEmailRuleCc, RdlAutoEmailRuleRun, RdlEmailContact, RdlEmailLog, RdlEmailTemplate, RdlEmailTemplateAttachment  # noqa: F401
 from app.modules.panel.models import RdlPanelUser, RdlPanelUserDepot, RdlRole  # noqa: F401
+from app.modules.sync.models import RdlCustomerSyncReject, RdlDeliveryInfoSap, RdlSyncLog, RdlTransformSkip, RplSalesInfoSap  # noqa: F401
