@@ -40,7 +40,23 @@ async def revoke_da_all_sessions(db: AsyncSession, da_code: str) -> None:
     )
     
     
-def add_da_refresh_token(
+async def add_da_refresh_token(
     db: AsyncSession, da_code: str, token_hash: str, expires_at: datetime
-) -> None:
-    db.add(RdlRefreshToken(da_code=da_code, token=token_hash, expires_at=expires_at))
+) -> RdlRefreshToken:
+    """Add a refresh token row and flush, so its id (the session id) exists before commit."""
+    row = RdlRefreshToken(da_code=da_code, token=token_hash, expires_at=expires_at)
+    db.add(row)
+    await db.flush()
+    return row
+
+async def is_da_session_active(db: AsyncSession, session_id: int, da_code: str) -> bool:
+    """True if this session belongs to the DA and is not revoked or expired."""
+    result = await db.execute(
+        select(RdlRefreshToken.id).where(
+            RdlRefreshToken.id == session_id,
+            RdlRefreshToken.da_code == da_code,
+            RdlRefreshToken.revoked.is_(False),
+            RdlRefreshToken.expires_at > datetime.now(timezone.utc),
+        )
+    )
+    return result.first() is not None

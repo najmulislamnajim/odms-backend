@@ -27,16 +27,16 @@ _DUMMY_HASH = hash_password("timing-safe-dummy-password")
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _issue_tokens(db: AsyncSession, da_code: str) -> tuple[str, str]:
-    """Create an access/refresh pair; only the refresh token's hash is stored."""
-    access_token = create_access_token(da_code, TokenType.DA)
+async def _issue_tokens(db: AsyncSession, da_code: str) -> tuple[str, str]:
+    """Create a session row, then an access token that points to it."""
     refresh_token = generate_refresh_token()
-    auth_repo.add_da_refresh_token(
+    session = await auth_repo.add_da_refresh_token(
         db,
         da_code,
         hash_refresh_token(refresh_token),
         datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_EXPIRE_DAYS),
     )
+    access_token = create_access_token(da_code, TokenType.DA, session.id)
     return access_token, refresh_token
 
 
@@ -69,7 +69,7 @@ async def login(db: AsyncSession, da_code: str, password: str, force: bool) -> L
             )
         await auth_repo.revoke_da_all_sessions(db, da_code)
 
-    access_token, refresh_token = _issue_tokens(db, da_code)
+    access_token, refresh_token = await _issue_tokens(db, da_code)
     await db.commit()
     return LoginResponse(
         access_token=access_token,
@@ -97,7 +97,7 @@ async def refresh(db: AsyncSession, refresh_token: str) -> str:
     if credential is None or credential.is_locked:
         raise ForbiddenError("Account is locked. Contact admin.")
 
-    return create_access_token(stored.da_code, TokenType.DA)
+    return create_access_token(stored.da_code, TokenType.DA, stored.id)
 
 
 async def logout(db: AsyncSession, refresh_token: str) -> None:

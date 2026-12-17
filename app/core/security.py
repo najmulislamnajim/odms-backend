@@ -3,6 +3,8 @@ from enum import StrEnum
 from pwdlib import PasswordHash
 from datetime import datetime, timedelta, timezone 
 
+from dataclasses import dataclass
+
 from app.core.config import settings 
 
 # Initialize the hashing helper
@@ -12,6 +14,12 @@ class TokenType(StrEnum):
     """Who a token belongs to. DA and Panel share one secret, so this claim keeps them apart."""
     DA = "da"
     PANEL = "panel"
+    
+@dataclass(frozen=True)
+class AccessTokenClaims:
+    """What a valid access token tells us: who it is, and which login session."""
+    subject: str 
+    session_id: int
 
 def hash_password(password: str) -> str:
     """Hash a plain text password securely."""
@@ -21,33 +29,34 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a plain password against its hashed version."""
     return password_hash.verify(plain_password, hashed_password)
 
-def create_access_token(subject: str, token_type: TokenType) -> str:
+def create_access_token(subject: str, token_type: TokenType, session_id: int) -> str:
     """Create a signed JWT. subject = da_code for DA, str(user.id) for panel."""
     now = datetime.now(timezone.utc)
     payload = {
         "sub": subject,
         "type": token_type.value,
+        "sid": session_id,
         "iat": now, 
         "exp": now + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
     }
     return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
-def decode_access_token(token: str, expected_type: TokenType) -> str | None: 
-    """Return the subject if the token is valid AND of the expected type, else None."""
+def decode_access_token(token: str, expected_type: TokenType) -> AccessTokenClaims | None: 
+    """Return the claims if the token is valid AND of the expected type, else None."""
     try: 
         payload = jwt.decode(
             token,
             settings.JWT_SECRET_KEY, 
             algorithms=[settings.JWT_ALGORITHM],
             # Reject tokens missing these, e.g. old tokens made before "type" existed
-            options={"require": ["exp", "sub", "type"]},
+            options={"require": ["exp", "sub", "type", "sid"]},
         ) 
     except jwt.InvalidTokenError:
         return None
     
     if payload["type"] != expected_type:
         return None
-    return payload["sub"]
+    return AccessTokenClaims(subject=payload["sub"], session_id=payload["sid"])
     
 def generate_refresh_token() -> str:
     """Generate a cryptographically secure random refresh token."""
