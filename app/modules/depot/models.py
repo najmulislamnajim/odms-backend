@@ -13,7 +13,7 @@ from app.db.base_class import Base
 from app.db.mixins import TimestampMixin
 
 if TYPE_CHECKING:
-    from app.models.panel_user import RdlPanelUser
+    from app.modules.panel.models import RdlPanelUser
     from app.modules.customer.models import RplCustomerList, RplCustomerRouteHistory
     from app.modules.users.models import RdlUserHistory, RdlUserList
     
