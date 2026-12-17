@@ -11,9 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_da
 from app.db.session import get_db
 from app.models.user import RdlUserList
-from app.schemas.collection import CollectionRequest, PendingInvoice
+from app.modules.delivery.schemas.collection import CollectionRequest, PendingInvoice
 from app.schemas.response import APIResponse
-from app.services.delivery import collection_service
+from app.modules.delivery.services import collection as collection_service
 
 router = APIRouter(prefix="/collections", tags=["collections"])
 

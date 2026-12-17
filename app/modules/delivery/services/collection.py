@@ -10,8 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 # App Imports
 from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
 from app.modules.delivery.models import RdlDeliveryCollection, RdlOverdue, RdlPaymentHistory
-from app.schemas.collection import CollectionRequest
-from app.services.delivery.collection_logic import split_round_down
+from app.modules.delivery.calculations.collection import split_round_down
+from app.modules.delivery.schemas.collection import CollectionRequest
 
 ZERO = Decimal("0.00")
 

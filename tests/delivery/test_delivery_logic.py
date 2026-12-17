@@ -1,6 +1,6 @@
 import pytest
 from decimal import Decimal
-from app.services.delivery.delivery_logic import split_line_value, return_type_for
+from app.modules.delivery.calculations.delivery import split_line_value, return_type_for
 
 def D(x):
     """Shorthand for building Decimals in tests."""

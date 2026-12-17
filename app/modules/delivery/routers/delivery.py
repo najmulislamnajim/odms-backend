@@ -8,9 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_da
 from app.db.session import get_db
 from app.models.user import RdlUserList
-from app.schemas.delivery import DeliverySaveRequest
+from app.modules.delivery.schemas.delivery import DeliverySaveRequest
 from app.schemas.response import APIResponse
-from app.services.delivery import delivery_service
+from app.modules.delivery.services import delivery as delivery_service
 
 router = APIRouter(prefix="/deliveries", tags=["deliveries"])
 

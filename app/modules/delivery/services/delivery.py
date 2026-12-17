@@ -16,8 +16,8 @@ from app.core.exceptions import (
     NotFoundError,
 )
 from app.modules.delivery.models import RdlDeliveryCollection
-from app.schemas.delivery import DeliverySaveRequest
-from app.services.delivery.delivery_logic import return_type_for, split_line_value
+from app.modules.delivery.schemas.delivery import DeliverySaveRequest
+from app.modules.delivery.calculations.delivery import return_type_for, split_line_value
 
 ZERO = Decimal("0.00")
 

@@ -11,9 +11,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_da
 from app.db.session import get_db
 from app.models.user import RdlUserList
-from app.schemas.assignment import AssignmentDetail, AssignmentFilter, CustomerSummary
 from app.schemas.response import APIResponse
-from app.services.delivery import assignment_service
+
+from app.modules.delivery.schemas.assignment import AssignmentDetail, AssignmentFilter, CustomerSummary
+from app.modules.delivery.services import assignment as assignment_service
 
 router = APIRouter(prefix="/assignments", tags=["assignments"])
 
