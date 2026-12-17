@@ -7,12 +7,13 @@ from app.core.config import settings
 
 
 def seed():
+    """Load depots and routes from the CSV files in data/ (one-time bootstrap)."""
     conn = psycopg2.connect(settings.sync_database_url.replace("+psycopg2", ""))
     conn.autocommit = False
 
     try:
         with conn.cursor() as cur:
-            # --- 1. Depot age (parent) ---
+            # --- 1. Depots first: routes point to them (parent before child) ---
             with open("data/unique_depots.csv", newline="", encoding="utf-8") as f:
                 reader = csv.DictReader(f)
                 depots = [(r["depot_code"], r["depot_name"], True) for r in reader]
@@ -24,11 +25,11 @@ def seed():
                 "ON CONFLICT (depot_code) DO NOTHING",
                 depots,
             )
-            print(f"Depot: {len(depots)} row process holo")
+            print(f"Depot: {len(depots)} rows processed")
 
-            # --- 2. Route pore (child, depot_code FK) ---
-            # amader route table-e depot_code lage, kintu unique_routes.csv-te depot nei!
-            # tai mul CSV theke route→depot mapping banate hobe
+            # --- 2. Then routes (child: depot_code is a foreign key) ---
+            # rdl_route_list needs depot_code, but unique_routes.csv has no depot,
+            # so build a route -> depot map from the full route-wise depot CSV
             route_depot = {}
             with open("data/rdl_route_wise_depot.csv", newline="", encoding="utf-8") as f:
                 reader = csv.DictReader(f)
@@ -48,7 +49,7 @@ def seed():
                 "ON CONFLICT (route_code) DO NOTHING",
                 routes,
             )
-            print(f"Route: {len(routes)} row process holo")
+            print(f"Route: {len(routes)} rows processed")
 
         conn.commit()
         print("Seed complete!")

@@ -1,4 +1,4 @@
-from app.sync.customer_sync import _clean
+from app.modules.sync.customer_sync import _clean
 
 
 def test_clean_shop_name_joins_name1_name2():
