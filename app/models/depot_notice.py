@@ -11,7 +11,7 @@ from app.db.mixins import TimestampMixin
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from app.models.depot import RdlDepotList
+    from app.modules.depot.models import RdlDepotList
 
 
 class NoticeSource(str, enum.Enum):

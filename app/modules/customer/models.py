@@ -12,7 +12,7 @@ from app.db.base_class import Base
 from app.db.mixins import TimestampMixin
 
 if TYPE_CHECKING:
-    from app.models.route import RdlRouteList
+    from app.modules.depot.models import RdlRouteList
     from app.modules.delivery.models import RdlDeliveryCollection, RdlOverdue, RdlPaymentHistory
     from app.modules.users.models import RdlUserList
     

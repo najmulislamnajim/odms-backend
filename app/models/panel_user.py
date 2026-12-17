@@ -6,7 +6,7 @@ from app.db.mixins import TimestampMixin
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from app.models.depot import RdlDepotList
+    from app.modules.depot.models import RdlDepotList
     from app.models.role import RdlRole
     from app.models.panel_credential import RdlPanelCredential
 

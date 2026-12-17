@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from app.modules.auth.models import RdlUserCredential
-    from app.models.depot import RdlDepotList
+    from app.modules.depot.models import RdlDepotList
     from app.modules.attendance.models import RdlAttendance, RdlConveyance
     from app.modules.customer.models import RdlCustomerVisit
     from app.modules.delivery.models import RdlPaymentHistory, RdlDeliveryCollection
