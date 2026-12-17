@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 60
     REFRESH_EXPIRE_DAYS: int = 1
+    # First password for auto-created depot panel users; they must change it on first login
+    DEPOT_INITIAL_PASSWORD: str
     
     @property
     def async_database_url(self) -> str:
