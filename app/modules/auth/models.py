@@ -8,7 +8,7 @@ from app.db.base_class import Base
 from app.db.mixins import TimestampMixin
 
 if TYPE_CHECKING:
-    from app.models.user import RdlUserList
+    from app.modules.users.models import RdlUserList
     
 class RdlUserCredential(Base, TimestampMixin):
     __tablename__ = "rdl_user_credential"

@@ -14,7 +14,7 @@ from app.db.mixins import TimestampMixin
 if TYPE_CHECKING:
     from app.models.customer import RplCustomerList
     from app.models.material import RplMaterialList
-    from app.models.user import RdlUserList
+    from app.modules.users.models import RdlUserList
 
 class RdlDeliveryCollection(Base, TimestampMixin):
     __tablename__ = "rdl_delivery_collection"

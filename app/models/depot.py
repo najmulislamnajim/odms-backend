@@ -8,7 +8,7 @@ from app.db.mixins import TimestampMixin
 from typing import TYPE_CHECKING 
 
 if TYPE_CHECKING:
-    from app.models.user import RdlUserList, RdlUserHistory
+    from app.modules.users.models import RdlUserList, RdlUserHistory
     from app.models.route import RdlRouteList, RdlRouteHistory
     
     

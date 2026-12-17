@@ -5,9 +5,9 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # App Imports
-from app.api.deps import get_current_da
 from app.db.session import get_db
-from app.models.user import RdlUserList
+from app.modules.auth.dependencies import get_current_da
+from app.modules.users.models import RdlUserList
 from app.modules.auth.schemas import (
     ChangePasswordRequest,
     LoginRequest,

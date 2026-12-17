@@ -8,10 +8,10 @@ from fastapi import APIRouter, Depends, Path, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # App Imports
-from app.api.deps import get_current_da
 from app.db.session import get_db
-from app.models.user import RdlUserList
 from app.schemas.response import APIResponse
+from app.modules.auth.dependencies import get_current_da
+from app.modules.users.models import RdlUserList
 
 from app.modules.delivery.schemas.assignment import AssignmentDetail, AssignmentFilter, CustomerSummary
 from app.modules.delivery.services import assignment as assignment_service

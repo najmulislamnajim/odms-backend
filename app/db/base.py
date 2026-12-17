@@ -9,8 +9,6 @@ from app.models.depot import RdlDepotList  # noqa: F401
 from app.models.material import RplMaterialList #noqa F401
 from app.models.route import RdlRouteList, RdlRouteHistory  # noqa: F401
 from app.models.sales_info_sap import RplSalesInfoSap #noqa F401
-from app.models.sales_user import RplUserList #noqa F401
-from app.models.user import RdlUserList, RdlUserHistory  # noqa: F401
 from app.models.sync_log import RdlSyncLog  # noqa: F401
 from app.models.customer_sync_reject import RdlCustomerSyncReject  # noqa: F401
 from app.models.transform_skip import RdlTransformSkip  # noqa: F401
@@ -27,3 +25,4 @@ from app.models.email import RdlEmailContact, RdlEmailTemplate, RdlEmailTemplate
 from app.models.auto_email_rule import RdlAutoEmailRule, RdlAutoEmailRuleCc, RdlAutoEmailRuleRun  # noqa: F401
 from app.modules.auth.models import RdlUserCredential, RdlRefreshToken  # noqa: F401
 from app.modules.delivery.models import RdlDeliveryCollection, RdlDeliveryReturnItem, RdlOverdue, RdlPaymentHistory, RdlReturnReason  # noqa: F401
+from app.modules.users.models import RdlUserHistory, RdlUserList, RplUserList  # noqa: F401

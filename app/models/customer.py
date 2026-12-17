@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from app.models.customer_visit import RdlCustomerVisit 
     from app.models.route import RdlRouteList
     from app.modules.delivery.models import RdlDeliveryCollection, RdlOverdue, RdlPaymentHistory
-    from app.models.user import RdlUserList
+    from app.modules.users.models import RdlUserList
     
     
 class RplCustomerList(Base, TimestampMixin):

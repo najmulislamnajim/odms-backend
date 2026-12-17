@@ -9,7 +9,7 @@ from app.db.mixins import TimestampMixin
 from typing import TYPE_CHECKING 
 
 if TYPE_CHECKING:
-    from app.models.user import RdlUserList
+    from app.modules.users.models import RdlUserList
 
 class RdlAttendance(Base, TimestampMixin):
     __tablename__ = "rdl_attendance"
