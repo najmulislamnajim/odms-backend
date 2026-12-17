@@ -9,10 +9,6 @@ from app.models.role import RdlRole  # noqa: F401
 from app.models.panel_user import RdlPanelUser, RdlPanelUserDepot  # noqa: F401
 from app.models.panel_credential import RdlPanelCredential  # noqa: F401
 from app.models.panel_refresh_token import RdlPanelRefreshToken  # noqa: F401
-from app.models.auto_notice_rule import RdlAutoNoticeRule, RdlAutoNoticeRuleRun  # noqa: F401
-from app.models.depot_notice import RdlDepotNotice, RdlDepotNoticeTarget  # noqa: F401
-from app.models.email import RdlEmailContact, RdlEmailTemplate, RdlEmailTemplateAttachment  # noqa: F401
-from app.models.auto_email_rule import RdlAutoEmailRule, RdlAutoEmailRuleCc, RdlAutoEmailRuleRun  # noqa: F401
 from app.modules.auth.models import RdlUserCredential, RdlRefreshToken  # noqa: F401
 from app.modules.delivery.models import RdlDeliveryCollection, RdlDeliveryReturnItem, RdlOverdue, RdlPaymentHistory, RdlReturnReason  # noqa: F401
 from app.modules.users.models import RdlUserHistory, RdlUserList, RplUserList  # noqa: F401
@@ -20,3 +16,5 @@ from app.modules.customer.models import RdlCustomerLocation, RdlCustomerLocation
 from app.modules.attendance.models import RdlAttendance, RdlConveyance  # noqa: F401
 from app.modules.material.models import RplMaterialList  # noqa: F401
 from app.modules.depot.models import RdlDepotDailyActivity, RdlDepotDayClose, RdlDepotList, RdlPerformanceReportDaily, RdlRouteHistory, RdlRouteList  # noqa: F401
+from app.modules.notice.models import RdlAutoNoticeRule, RdlAutoNoticeRuleRun, RdlDepotNotice, RdlDepotNoticeTarget  # noqa: F401
+from app.modules.email.models import RdlAutoEmailRule, RdlAutoEmailRuleCc, RdlAutoEmailRuleRun, RdlEmailContact, RdlEmailLog, RdlEmailTemplate, RdlEmailTemplateAttachment  # noqa: F401
