@@ -4,10 +4,11 @@ import psycopg2
 from psycopg2.extras import execute_values
 
 from app.core.config import settings
+from app.modules.panel.depot_users import create_missing_depot_users
 
 
 def seed():
-    """Load depots and routes from the CSV files in data/ (one-time bootstrap)."""
+    """Load depots and routes from the data/CSVs and create a panel login for each depot."""
     conn = psycopg2.connect(settings.sync_database_url.replace("+psycopg2", ""))
     conn.autocommit = False
 
@@ -50,6 +51,10 @@ def seed():
                 routes,
             )
             print(f"Route: {len(routes)} rows processed")
+            
+            # --- 3. A panel login for every depot, in the same transaction as the depots ---
+            created = create_missing_depot_users(cur, settings.DEPOT_INITIAL_PASSWORD)
+            print(f"Depot users: {created} created")
 
         conn.commit()
         print("Seed complete!")
