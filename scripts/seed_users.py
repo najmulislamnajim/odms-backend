@@ -7,6 +7,7 @@ from app.core.config import settings
 
 
 def _load_valid_depots() -> set[str]:
+    """Return every depot_code in rdl_depot_list as a set."""
     conn = psycopg2.connect(settings.sync_database_url.replace("+psycopg2", ""))
     try:
         with conn.cursor() as cur:
@@ -17,6 +18,7 @@ def _load_valid_depots() -> set[str]:
 
 
 def seed_users():
+    """Load DAs from data/rdl_users_list.csv, skipping test accounts and unknown depots."""
     valid_depots = _load_valid_depots()
 
     valid_rows = []
@@ -28,17 +30,17 @@ def seed_users():
             depot = r["depot_code"].strip()
             da_name = r["da_name"].strip()
 
-            # test user skip (naam-e 'test', ba da_name ajob)
+            # Skip test accounts ('test' in the name or the user type)
             if "test" in da_name.lower() or "test" in r["user_type"].lower():
                 skipped.append((da_code, da_name, "test_user"))
                 continue
 
-            # depot na thakle ba invalid hole skip
+            # Skip DAs whose depot is not in rdl_depot_list (the foreign key would fail)
             if depot not in valid_depots:
                 skipped.append((da_code, da_name, "depot_missing"))
                 continue
 
-            # status 1/0 → active True/False
+            # CSV status "1" means active, anything else inactive
             active = r["status"].strip() == "1"
 
             valid_rows.append((

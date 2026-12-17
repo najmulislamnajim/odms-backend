@@ -9,6 +9,7 @@ logger = get_logger("runner", category="sync")
 
 
 def _log_failure(sync_type: str, sync_date: str | None, error: str, started: datetime, ended: datetime) -> None:
+    """Record a failed step in rdl_sync_log. Never raises, so it can't hide the original error."""
     try:
         conn = psycopg2.connect(settings.sync_database_url.replace("+psycopg2", ""))
         with conn.cursor() as cur:
@@ -24,22 +25,29 @@ def _log_failure(sync_type: str, sync_date: str | None, error: str, started: dat
 
 
 def run_sync(sync_type: str, sync_fn, sync_date: str | None = None):
+    """Run one sync step with start/finish logs; on failure, record it and re-raise."""
     started = datetime.now()
-    logger.info(f"{sync_type} sync shuru (date={sync_date})")
+    logger.info(f"{sync_type} sync started (date={sync_date})")
 
     try:
         result = sync_fn()
-        logger.info(f"{sync_type} sync shesh: {result}")
+        logger.info(f"{sync_type} sync finished: {result}")
         return result
     except Exception as e:
         error_msg = f"{type(e).__name__}: {e}"
-        logger.error(f"{sync_type} sync FAIL: {error_msg}")
+        logger.error(f"{sync_type} sync failed: {error_msg}")
         ended = datetime.now()
         _log_failure(sync_type, sync_date, error_msg, started, ended)
         raise 
     
     
 def run_all_syncs(sync_date: str | None = None):
+    """Run every sync step for one date, in dependency order.
+
+    Materials and customers load first because invoice lines refer to them.
+    The transform runs last and builds the app's invoices from the raw SAP
+    copies. A failing step raises and stops the steps after it.
+    """
     if sync_date is None:
         sync_date = date.today().isoformat()
 

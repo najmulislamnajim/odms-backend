@@ -18,17 +18,19 @@ MATERIAL_COLUMN_MAP = {
 }
 
 TARGET_COLUMNS = list(MATERIAL_COLUMN_MAP.values())
-CONFLICT_COLUMNS = ["material_id"]   # material_id primary key, tai ei diye conflict
+CONFLICT_COLUMNS = ["material_id"]   # primary key, so a re-sync skips known materials
 
 
 def _clean(row: dict) -> dict:
-    # SAP 'active' varchar → Boolean (X/1/true → True, baki False)
+    """Convert SAP's text 'active' flag to a bool."""
+    # "X", "Y", "1", "TRUE" or "ACTIVE" (any case) mean active; anything else, even empty, does not
     val = (row.get("active") or "").strip().upper()
     row["active"] = val in ("Y", "y", "X", "1", "TRUE", "ACTIVE")
     return row
 
 
 def sync_material() -> int:
+    """Copy the full material list from SAP into rpl_material_list."""
     rows = fetch_from_sap(
         sap_table="Material",
         column_map=MATERIAL_COLUMN_MAP,

@@ -6,6 +6,10 @@ from app.core.logging import get_logger
 logger = get_logger("transform", category="sync")
 
 def _log_skipped(cur, billing_date: str | None) -> int:
+    """Save invoices the transform can't load (customer or DA missing) to rdl_transform_skip.
+
+    Returns how many were skipped.
+    """
     date_filter = "s.billing_date = %s" if billing_date else ""
     params = (billing_date,) if billing_date else ()
 
@@ -45,8 +49,14 @@ def _log_skipped(cur, billing_date: str | None) -> int:
 
 
 def transform_deliveries(billing_date: str | None = None) -> dict:
-    """rpl_sales_info_sap (raw line) → rdl_delivery_collection (header) + 
-    rdl_delivery_return_item (line)। DA-assigned invoice-i (INNER JOIN)।"""
+    """Build app invoices from the raw SAP lines of one billing date (all dates if None).
+
+    rpl_sales_info_sap has one row per invoice line. It becomes one
+    rdl_delivery_collection row per invoice (the header) plus its
+    rdl_delivery_return_item rows (the lines). Only invoices whose customer
+    and DA exist are loaded (INNER JOIN); _log_skipped records the rest.
+    Re-running is safe because of ON CONFLICT DO NOTHING.
+    """
 
     conn = psycopg2.connect(settings.sync_database_url.replace("+psycopg2", ""))
     conn.autocommit = False

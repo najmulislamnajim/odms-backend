@@ -5,6 +5,7 @@ from app.core.config import settings
 
 @contextmanager 
 def get_sap_connection():
+    """Open a connection to the SAP MSSQL database; it closes when the with-block ends."""
     conn = pymssql.connect(
         server=settings.SAP_DB_HOST,
         port=str(settings.SAP_DB_PORT),

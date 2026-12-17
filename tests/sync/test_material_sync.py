@@ -15,6 +15,6 @@ from app.modules.sync.material_sync import _clean
     (None, False),
 ])
 def test_clean_active_conversion(sap_value, expected):
-    """SAP active-value → Boolean (sob case)."""
+    """Every SAP spelling of the active flag maps to the right bool."""
     result = _clean({"active": sap_value})
     assert result["active"] is expected

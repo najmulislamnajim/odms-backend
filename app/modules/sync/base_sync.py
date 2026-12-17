@@ -6,8 +6,12 @@ from app.modules.sync.sap_connection import get_sap_connection
 
 
 def _execute_sap_query(query: str, column_map: dict, params: tuple = ()):
-    """SAP-e query chালায়, protita row amader column-naam-e mapped kore dey।
-    Connection kholা/bondho ekhane ek jaygায় (DRY)।"""
+    """Run a query on SAP and yield each row with our column names.
+
+    column_map renames SAP columns to ours, e.g. {"MATNR": "material_id"}.
+    The connection is opened and closed here, so callers never manage it.
+    Rows are yielded one at a time, so a large table is never held in memory.
+    """
     with get_sap_connection() as conn:
         cursor = conn.cursor(as_dict=True)
         cursor.execute(query, params)
@@ -16,15 +20,18 @@ def _execute_sap_query(query: str, column_map: dict, params: tuple = ()):
 
 
 def fetch_from_sap(sap_table: str, column_map: dict, where_clause: str = "", params: tuple = ()):
-    """SAP theke ek table-er sob row ane (mapped)।"""
+    """Yield every row of a SAP table, renamed with column_map."""
     sap_columns = ", ".join(column_map.keys())
     query = f"SELECT {sap_columns} FROM {sap_table} {where_clause}"
     yield from _execute_sap_query(query, column_map, params)
 
 
 def unique_fetch_from_sap(sap_table: str, column_map: dict, where_clause: str = "", params: tuple = ()):
-    """SAP theke DISTINCT (unique) row ane (mapped)। Ek entity onek bar thakle
-    (jemon customer × sales_org), core field DISTINCT kore ek row dey।"""
+    """Yield DISTINCT rows of a SAP table, renamed with column_map.
+
+    Use it when SAP repeats one entity, e.g. a customer once per sales org.
+    DISTINCT over the mapped columns collapses those copies into one row.
+    """
     sap_columns = ", ".join(column_map.keys())
     query = f"SELECT DISTINCT {sap_columns} FROM {sap_table} {where_clause}"
     yield from _execute_sap_query(query, column_map, params)
@@ -38,7 +45,12 @@ def bulk_upsert(
     transform=None,
     batch_size: int = 5000,
 ) -> int:
-    """Amader PostgreSQL-e bulk upsert (ON CONFLICT DO NOTHING)।"""
+    """Insert rows into our Postgres table in batches, skipping keys that exist.
+
+    ON CONFLICT DO NOTHING keeps the row already there, so re-running a sync
+    is safe. transform, if given, cleans each row before it is inserted.
+    Returns the number of rows sent, not the number actually inserted.
+    """
     pg_conn = psycopg2.connect(settings.sync_database_url.replace("+psycopg2", ""))
     pg_conn.autocommit = False
     total = 0

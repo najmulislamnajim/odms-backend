@@ -34,12 +34,16 @@ CONFLICT_COLUMNS = ["billing_doc_no", "billing_date", "material_id", "batch"]
 
 
 def _clean(row: dict) -> dict:
-    """quantity Decimal → int (amader model Integer)."""
+    """SAP sends quantity as a decimal but our column is an integer; a missing value becomes 0."""
     row["quantity"] = int(row["quantity"]) if row["quantity"] is not None else 0
     return row
 
 
 def sync_sales_info(billing_date: str | None = None) -> int:
+    """Copy one billing date's invoice lines from SAP into rpl_sales_info_sap.
+
+    This is a raw copy; transform_deliveries later builds invoices from it.
+    """
     if billing_date is None:
         billing_date = date.today().isoformat()
 

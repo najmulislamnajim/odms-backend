@@ -34,26 +34,27 @@ CONFLICT_COLUMNS = ["customer_id"]
 
 
 def _clean(row: dict) -> dict:
-    # shop_name = Name1 + Name2 (khali bad)
+    """Turn one raw SAP customer row into the shape of rpl_customer_list."""
+    # shop_name: Name1 + Name2, skipping empty parts
     names = [row.pop("name1", None), row.pop("name2", None)]
     row["shop_name"] = " ".join(n.strip() for n in names if n and n.strip())
 
-    # street = 4 ta street jor (khali bad)
+    # street: the four SAP street fields joined with ", ", skipping empty parts
     parts = [row.pop("street", None), row.pop("street1", None),
              row.pop("street2", None), row.pop("street3", None)]
     row["street"] = ", ".join(p.strip() for p in parts if p and p.strip())
 
-    # route_code = TransPZone theke samne-r 0 bad
+    # route_code: TransPZone without leading zeros ("0000400117" -> "400117")
     tpz = row.pop("trans_p_zone", None)
     row["route_code"] = tpz.strip().lstrip("0") if tpz and tpz.strip() else None
 
-    # active — raw SQL-e default kaj kore na, explicit
+    # Set explicitly: the model's default only applies to ORM inserts, not raw SQL
     row["active"] = True
     return row
 
 
 def _load_valid_routes() -> set[str]:
-    """Amader rdl_route_list-er sob route_code ekta set-e (druto check-er jonn)."""
+    """Return every route_code in rdl_route_list as a set, for fast lookups."""
     conn = psycopg2.connect(settings.sync_database_url.replace("+psycopg2", ""))
     try:
         with conn.cursor() as cur:
@@ -63,7 +64,7 @@ def _load_valid_routes() -> set[str]:
         conn.close()
         
 def _save_rejects(rejected: list[dict], sync_date: str) -> None:
-    """Route-missing customer-der rdl_customer_sync_reject-e boshai (admin-er jonn)।"""
+    """Save customers whose route is unknown to rdl_customer_sync_reject for admins to fix."""
     if not rejected:
         return
 
@@ -93,12 +94,18 @@ def _save_rejects(rejected: list[dict], sync_date: str) -> None:
 
 
 def sync_customer(sync_date: str | None = None):
+    """Copy customers from SAP into rpl_customer_list.
+
+    A customer whose route is not in rdl_route_list is not inserted (its route
+    foreign key would fail); it goes to rdl_customer_sync_reject instead.
+    Returns (rows sent for insert, rejected count).
+    """
     if sync_date is None:
         sync_date = date.today().isoformat()
         
     valid_routes = _load_valid_routes()
     valid_rows = []
-    rejected = []   # route missing — admin-ke janate hobe
+    rejected = []   # unknown route; reported to admins
 
     for row in unique_fetch_from_sap(sap_table="Customer", column_map=CUSTOMER_COLUMN_MAP):
         clean = _clean(row)
@@ -111,12 +118,12 @@ def sync_customer(sync_date: str | None = None):
                 "shop_name": clean.get("shop_name"),
             })
 
-    # valid-gulo bulk insert
+    # Insert only the customers whose route exists
     inserted = bulk_upsert(
         target_table="rpl_customer_list",
         target_columns=TARGET_COLUMNS,
         conflict_columns=CONFLICT_COLUMNS,
-        rows=valid_rows,   # already _clean kora, kintu bulk_upsert abar transform korbe na (transform=None)
+        rows=valid_rows,   # already cleaned above, so no transform here
     )
     
     _save_rejects(rejected, sync_date)

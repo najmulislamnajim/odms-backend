@@ -81,7 +81,7 @@ class RdlCustomerSyncReject(Base, TimestampMixin):
     reason: Mapped[str] = mapped_column(String(50))          # 'route_missing'
     sync_date: Mapped[str | None] = mapped_column(String(10), index=True)
     details: Mapped[str | None] = mapped_column(Text, nullable=True)
-    resolved: Mapped[bool] = mapped_column(Boolean, default=False)  # admin route if admin add
+    resolved: Mapped[bool] = mapped_column(Boolean, default=False)  # True once an admin adds the missing route
     
     
 class RdlTransformSkip(Base, TimestampMixin):
