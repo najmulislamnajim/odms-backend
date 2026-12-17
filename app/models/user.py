@@ -13,8 +13,7 @@ if TYPE_CHECKING:
     from app.models.attendance import RdlAttendance
     from app.models.conveyance import RdlConveyance
     from app.models.customer_visit import RdlCustomerVisit
-    from app.models.delivery_collection import RdlDeliveryCollection
-    from app.models.payment import RdlPaymentHistory
+    from app.modules.delivery.models import RdlPaymentHistory, RdlDeliveryCollection
 
 class RdlUserList(Base, TimestampMixin):
     __tablename__ = "rdl_user_list"

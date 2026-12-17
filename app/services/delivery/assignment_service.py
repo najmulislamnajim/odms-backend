@@ -10,8 +10,7 @@ from sqlalchemy.orm import selectinload
 # App Imports
 from app.core.exceptions import NotFoundError
 from app.models.customer import RplCustomerList
-from app.models.delivery_collection import RdlDeliveryCollection
-from app.models.delivery_return_item import RdlDeliveryReturnItem
+from app.modules.delivery.models import RdlDeliveryCollection, RdlDeliveryReturnItem
 from app.schemas.assignment import (
     AssignmentDetail,
     AssignmentFilter,

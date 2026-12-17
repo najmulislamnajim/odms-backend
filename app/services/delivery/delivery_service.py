@@ -15,7 +15,7 @@ from app.core.exceptions import (
     ConflictError,
     NotFoundError,
 )
-from app.models.delivery_collection import RdlDeliveryCollection
+from app.modules.delivery.models import RdlDeliveryCollection
 from app.schemas.delivery import DeliverySaveRequest
 from app.services.delivery.delivery_logic import return_type_for, split_line_value
 

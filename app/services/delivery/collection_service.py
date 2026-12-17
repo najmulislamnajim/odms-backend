@@ -9,9 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 # App Imports
 from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
-from app.models.delivery_collection import RdlDeliveryCollection
-from app.models.overdue import RdlOverdue
-from app.models.payment import RdlPaymentHistory
+from app.modules.delivery.models import RdlDeliveryCollection, RdlOverdue, RdlPaymentHistory
 from app.schemas.collection import CollectionRequest
 from app.services.delivery.collection_logic import split_round_down
 

@@ -11,9 +11,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from app.models.customer_visit import RdlCustomerVisit 
     from app.models.route import RdlRouteList
-    from app.models.delivery_collection import RdlDeliveryCollection
-    from app.models.overdue import RdlOverdue
-    from app.models.payment import RdlPaymentHistory
+    from app.modules.delivery.models import RdlDeliveryCollection, RdlOverdue, RdlPaymentHistory
     from app.models.user import RdlUserList
     
     

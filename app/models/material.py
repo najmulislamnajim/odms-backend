@@ -9,7 +9,7 @@ from app.db.mixins import TimestampMixin
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from app.models.delivery_return_item import RdlDeliveryReturnItem
+    from app.modules.delivery.models import RdlDeliveryReturnItem
 
 class RplMaterialList(Base, TimestampMixin):
     __tablename__ = "rpl_material_list"
