@@ -64,7 +64,7 @@ def transform_deliveries(billing_date: str | None = None) -> dict:
                     billing_doc_no, gate_pass_no, billing_date, customer_id, da_code,
                     billing_type, plant, sales_type, sales_org, delv_no, vehicle_no,
                     company_code, assignment, reference, item_category,
-                    invoice_value,
+                    invoice_value, total_discount_value, 
                     delivery_status, cash_collection_status, return_status, due_status
                 )
                 SELECT
@@ -84,6 +84,7 @@ def transform_deliveries(billing_date: str | None = None) -> dict:
                     MAX(s.reference),
                     MAX(s.item_category),
                     SUM(s.net_val),
+                    COALESCE(SUM(s.dis_amount), 0),
                     false, false, false, false
                 FROM rpl_sales_info_sap s
                 JOIN rdl_delivery_info_sap d ON s.billing_doc_no = d.billing_doc_no
@@ -99,11 +100,12 @@ def transform_deliveries(billing_date: str | None = None) -> dict:
             # --- 2. ITEM: rdl_delivery_return_item ---
             item_sql = f"""
                 INSERT INTO rdl_delivery_return_item (
-                    billing_doc_no, material_id, batch, material_name, producer_company, team, tp, vat, quantity, net_val,
-                    delivery_quantity, return_quantity, delivery_net_val, return_net_val
+                    billing_doc_no, material_id, batch, material_name, producer_company, team, tp, vat, quantity, net_val, 
+                    dis_rate, dis_amount, delivery_quantity, return_quantity, delivery_net_val, return_net_val
                 )
                 SELECT
-                    s.billing_doc_no, s.material_id, s.batch, m.material_name, m.producer_company, s.team, s.tp, s.vat, s.quantity, s.net_val,
+                    s.billing_doc_no, s.material_id, s.batch, m.material_name, m.producer_company, s.team, s.tp, s.vat, 
+                    s.quantity, s.net_val, COALESCE(s.dis_rate, 0), COALESCE(s.dis_amount, 0),
                     0, 0, 0, 0
                 FROM rpl_sales_info_sap s
                 JOIN rdl_delivery_info_sap d ON s.billing_doc_no = d.billing_doc_no
