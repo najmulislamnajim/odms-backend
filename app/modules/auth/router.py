@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_da
 from app.db.session import get_db
 from app.models.user import RdlUserList
-from app.schemas.auth import (
+from app.modules.auth.schemas import (
     ChangePasswordRequest,
     LoginRequest,
     LoginResponse,
@@ -16,7 +16,7 @@ from app.schemas.auth import (
     RefreshResponse,
 )
 from app.schemas.response import APIResponse
-from app.services import auth_service
+from app.modules.auth import service as auth_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

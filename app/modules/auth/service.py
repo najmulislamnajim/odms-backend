@@ -15,9 +15,8 @@ from app.core.security import (
     hash_refresh_token,
     verify_password,
 )
-from app.models.refresh_token import RdlRefreshToken
-from app.models.user_credential import RdlUserCredential
-from app.schemas.auth import LoginResponse
+from app.modules.auth.models import RdlRefreshToken, RdlUserCredential
+from app.modules.auth.schemas import LoginResponse
 
 # Checked against when the DA does not exist, so an unknown da_code takes as
 # long as a wrong password and response time does not reveal valid codes.

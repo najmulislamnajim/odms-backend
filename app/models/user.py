@@ -8,7 +8,7 @@ from app.db.mixins import TimestampMixin
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from app.models.user_credential import RdlUserCredential
+    from app.modules.auth.models import RdlUserCredential
     from app.models.depot import RdlDepotList
     from app.models.attendance import RdlAttendance
     from app.models.conveyance import RdlConveyance

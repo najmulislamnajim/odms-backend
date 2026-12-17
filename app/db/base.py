@@ -14,12 +14,10 @@ from app.models.payment import RdlPaymentHistory #noqa F401
 from app.models.route import RdlRouteList, RdlRouteHistory  # noqa: F401
 from app.models.sales_info_sap import RplSalesInfoSap #noqa F401
 from app.models.sales_user import RplUserList #noqa F401
-from app.models.user_credential import RdlUserCredential  # noqa: F401
 from app.models.user import RdlUserList, RdlUserHistory  # noqa: F401
 from app.models.sync_log import RdlSyncLog  # noqa: F401
 from app.models.customer_sync_reject import RdlCustomerSyncReject  # noqa: F401
 from app.models.transform_skip import RdlTransformSkip  # noqa: F401
-from app.models.refresh_token import RdlRefreshToken  # noqa: F401
 from app.models.return_reason import RdlReturnReason  # noqa: F401
 from app.models.role import RdlRole  # noqa: F401
 from app.models.panel_user import RdlPanelUser, RdlPanelUserDepot  # noqa: F401
@@ -32,3 +30,4 @@ from app.models.auto_notice_rule import RdlAutoNoticeRule, RdlAutoNoticeRuleRun 
 from app.models.depot_notice import RdlDepotNotice, RdlDepotNoticeTarget  # noqa: F401
 from app.models.email import RdlEmailContact, RdlEmailTemplate, RdlEmailTemplateAttachment  # noqa: F401
 from app.models.auto_email_rule import RdlAutoEmailRule, RdlAutoEmailRuleCc, RdlAutoEmailRuleRun  # noqa: F401
+from app.modules.auth.models import RdlUserCredential, RdlRefreshToken  # noqa: F401
