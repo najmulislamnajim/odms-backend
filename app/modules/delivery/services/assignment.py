@@ -9,7 +9,7 @@ from sqlalchemy.orm import selectinload
 
 # App Imports
 from app.core.exceptions import NotFoundError
-from app.models.customer import RplCustomerList
+from app.modules.customer.models import RplCustomerList
 from app.modules.delivery.models import RdlDeliveryCollection, RdlDeliveryReturnItem
 from app.modules.delivery.schemas.assignment import (
     AssignmentDetail,

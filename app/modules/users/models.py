@@ -1,5 +1,4 @@
 from datetime import date
-from decimal import Decimal
 
 from sqlalchemy import String, Boolean, Date, Integer, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -13,7 +12,7 @@ if TYPE_CHECKING:
     from app.models.depot import RdlDepotList
     from app.models.attendance import RdlAttendance
     from app.models.conveyance import RdlConveyance
-    from app.models.customer_visit import RdlCustomerVisit
+    from app.modules.customer.models import RdlCustomerVisit
     from app.modules.delivery.models import RdlPaymentHistory, RdlDeliveryCollection
 
 class RdlUserList(Base, TimestampMixin):

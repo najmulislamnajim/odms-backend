@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from app.models.depot import RdlDepotList
-    from app.models.customer import RplCustomerList, RplCustomerRouteHistory
+    from app.modules.customer.models import RplCustomerList, RplCustomerRouteHistory
     
 class RdlRouteList(Base, TimestampMixin):
     __tablename__ = "rdl_route_list"
