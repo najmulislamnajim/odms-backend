@@ -25,6 +25,8 @@ SALES_COLUMN_MAP = {
     "OrderType": "order_type",
     "ItemCategory": "item_category",
     "Cancel": "cancel",
+    "DisRate": "dis_rate",
+    "DisAmount": "dis_amount",
 }
 
 TARGET_COLUMNS = list(SALES_COLUMN_MAP.values())
