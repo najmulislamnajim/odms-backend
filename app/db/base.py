@@ -1,10 +1,7 @@
 from app.db.base_class import Base  # noqa: F401
 
-from app.models.attendance import RdlAttendance #noqa F401
-from app.models.conveyance import RdlConveyance #noqa F401 
 from app.models.delivery_info_sap import RdlDeliveryInfoSap #noqa F401
 from app.models.depot import RdlDepotList  # noqa: F401
-from app.models.material import RplMaterialList #noqa F401
 from app.models.route import RdlRouteList, RdlRouteHistory  # noqa: F401
 from app.models.sales_info_sap import RplSalesInfoSap #noqa F401
 from app.models.sync_log import RdlSyncLog  # noqa: F401
@@ -25,3 +22,5 @@ from app.modules.auth.models import RdlUserCredential, RdlRefreshToken  # noqa: 
 from app.modules.delivery.models import RdlDeliveryCollection, RdlDeliveryReturnItem, RdlOverdue, RdlPaymentHistory, RdlReturnReason  # noqa: F401
 from app.modules.users.models import RdlUserHistory, RdlUserList, RplUserList  # noqa: F401
 from app.modules.customer.models import RdlCustomerLocation, RdlCustomerLocationHistory, RdlCustomerVisit, RplCustomerList, RplCustomerRouteHistory, RplCustomerSalesOrg, RplCustomerTerritory  # noqa: F401
+from app.modules.attendance.models import RdlAttendance, RdlConveyance  # noqa: F401
+from app.modules.material.models import RplMaterialList  # noqa: F401

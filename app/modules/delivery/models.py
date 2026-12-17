@@ -13,7 +13,7 @@ from app.db.mixins import TimestampMixin
 
 if TYPE_CHECKING:
     from app.modules.customer.models import RplCustomerList
-    from app.models.material import RplMaterialList
+    from app.modules.material.models import RplMaterialList
     from app.modules.users.models import RdlUserList
 
 class RdlDeliveryCollection(Base, TimestampMixin):
