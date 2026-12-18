@@ -53,6 +53,6 @@ async def get_current_da_allow_reset(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: AsyncSession = Depends(get_db),
 ) -> RdlUserList:
-    """Current DA even if a passwrod change is due. Use only for change-password and /me."""
+    """Current DA even if a password change is due. Use only for change-password and /me."""
     da, _ = await _authenticate_da(credentials, db)
     return da

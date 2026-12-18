@@ -50,7 +50,7 @@ async def login(db: AsyncSession, da_code: str, password: str, force: bool) -> L
     """
     credential = await auth_repo.get_da_credential(db, da_code)
 
-    # Always run one hash check, even for an unknown DA (see _DUMMY_HASH)
+    # Always run one hash check, even for an unknown DA (see DUMMY_PASSWORD_HASH)
     password_ok = verify_password(
         password, credential.password_hash if credential else DUMMY_PASSWORD_HASH
     )

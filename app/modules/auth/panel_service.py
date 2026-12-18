@@ -47,21 +47,21 @@ async def login(
         password, credential.password_hash if credential else DUMMY_PASSWORD_HASH
     ) 
     if user is None or credential is None or not password_ok:
-        raise UnauthorizedError("Invalid Username or password.")
+        raise UnauthorizedError("Invalid username or password.")
     
     if credential.is_locked:
-        raise ForbiddenError("Account is locked. Contact Admin.")
+        raise ForbiddenError("Account is locked. Contact admin.")
     
     # A disabled role blocks every user who has it 
     if not user.active or not user.role.active:
-        raise ForbiddenError("Account is inactive. Contact Admin") 
+        raise ForbiddenError("Account is inactive. Contact admin") 
     
     if not credential.allow_multi_device:
         if not force and await auth_repo.has_active_panel_session(db, user.id):
             raise ConflictError(
                 "Already logged in on another device. Confirm to log out the other device."
             )
-        await auth_repo.revoke_panel_all_session(db, user.id)
+        await auth_repo.revoke_panel_all_sessions(db, user.id)
         
     access_token, refresh_token = await _issue_tokens(db, user.id, credential.must_reset)
     credential.last_login_at = datetime.now(timezone.utc)
@@ -89,7 +89,7 @@ async def refresh(db: AsyncSession, refresh_token: str) -> str:
     
     credential = await auth_repo.get_panel_credential(db, stored.user_id)
     if credential is None or credential.is_locked:
-        raise ForbiddenError("Account is locked. Contact Admin.")
+        raise ForbiddenError("Account is locked. Contact admin.")
     
     return create_access_token(
         str(stored.user_id), TokenType.PANEL, stored.id, credential.must_reset
@@ -99,7 +99,7 @@ async def refresh(db: AsyncSession, refresh_token: str) -> str:
 async def logout(db:AsyncSession, refresh_token: str) -> None:
     """Revoke a refresh token. Silent when the token is unknown, so it can't be probed."""
     stored = await auth_repo.get_panel_refresh_token(db, hash_refresh_token(refresh_token))
-    if stored is not None and stored.revoked:
+    if stored is not None and not stored.revoked:
         stored.revoked = True 
         await db.commit()
         
@@ -114,5 +114,5 @@ async def change_password(
     
     credential.password_hash = hash_password(new_password)
     credential.must_reset = False
-    await auth_repo.revoke_panel_all_session(db, user_id)
+    await auth_repo.revoke_panel_all_sessions(db, user_id)
     await db.commit()

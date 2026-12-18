@@ -97,7 +97,7 @@ async def has_active_panel_session(
     return result.first() is not None 
 
 
-async def revoke_panel_all_session(db: AsyncSession, user_id: int) -> None:
+async def revoke_panel_all_sessions(db: AsyncSession, user_id: int) -> None:
     await db.execute(
         update(RdlPanelRefreshToken)
         .where(
