@@ -29,3 +29,20 @@ class RefreshResponse(BaseModel):
     """Response with a new access token."""
     access_token: str
     token_type: str = "bearer"
+    
+    
+class PanelLoginRequest(BaseModel):
+    """Request body for panel login."""
+    username: str 
+    password: str 
+    force: bool = False 
+    
+
+class PanelMeResponse(BaseModel):
+    """The logged-in panel user's profile and access level."""
+    id: int 
+    username: str 
+    name: str 
+    role_code: str 
+    role_name: str 
+    all_depot_access: bool 

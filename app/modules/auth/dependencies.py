@@ -8,6 +8,8 @@ from app.db.session import get_db
 from app.modules.users.models import RdlUserList
 from app.modules.auth import repository as auth_repo
 from app.modules.users import repository as users_repo
+from app.modules.panel import repository as panel_repo
+from app.modules.panel.models import RdlPanelUser
 
 # auto_error=False: a missing header reaches our code, so the 401 uses our response format
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -56,3 +58,53 @@ async def get_current_da_allow_reset(
     """Current DA even if a password change is due. Use only for change-password and /me."""
     da, _ = await _authenticate_da(credentials, db)
     return da
+
+
+async def _authenticate_panel_user(
+    credentials: HTTPAuthorizationCredentials | None, db: AsyncSession
+) -> tuple[RdlPanelUser, AccessTokenClaims]:
+    """Shared checks: token, session, user exists, user and role are active."""
+    if credentials is None:
+        raise UnauthorizedError("Not authenticated")
+    
+    claims = decode_access_token(credentials.credentials, TokenType.PANEL)
+    if claims is None:
+        raise UnauthorizedError("Invalid or expired token")
+    
+    # JWT "sub" is always a string; panel tokens carry the user id in it
+    user_id = int(claims.subject)
+    
+    # Revoked by logout, password change or a login on another device 
+    if not await auth_repo.is_panel_session_active(db, claims.session_id, user_id):
+        raise UnauthorizedError("Session ended. Please log in again.")
+    
+    user = await panel_repo.get_panel_user_by_id(db, user_id)
+    if user is None:
+        raise UnauthorizedError("User not found")
+    
+    # A disabled role blocks every user who has it, even mid-session
+    if not user.active or not user.role.active:
+        raise ForbiddenError("Account is inactive. Contact admin.")
+    
+    return user, claims
+
+
+async def get_current_panel_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: AsyncSession = Depends(get_db),
+) -> RdlPanelUser:
+    """Current panel user who may use the panel. Blocks accounts that must change the password first."""
+    user, claims = await _authenticate_panel_user(credentials, db)
+    if claims.must_reset:
+        raise ForbiddenError("Password change required.")
+    return user 
+
+
+async def get_current_panel_user_allow_reset(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: AsyncSession = Depends(get_db),
+) -> RdlPanelUser:
+    """Current panel user even if a password change is due. Use only for change-password and /me."""
+    user, _ = await _authenticate_panel_user(credentials, db)
+    return user
+    
