@@ -46,3 +46,4 @@ class PanelMeResponse(BaseModel):
     role_code: str 
     role_name: str 
     all_depot_access: bool 
+    permissions: list[str]

@@ -10,6 +10,8 @@ from app.modules.auth import repository as auth_repo
 from app.modules.users import repository as users_repo
 from app.modules.panel import repository as panel_repo
 from app.modules.panel.models import RdlPanelUser
+from app.modules.panel.access import DepotScope, has_permission, get_depot_scope as load_depot_scope
+from app.modules.panel.permissions import Permission
 
 # auto_error=False: a missing header reaches our code, so the 401 uses our response format
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -107,4 +109,20 @@ async def get_current_panel_user_allow_reset(
     """Current panel user even if a password change is due. Use only for change-password and /me."""
     user, _ = await _authenticate_panel_user(credentials, db)
     return user
+   
     
+def require_permission(permission: Permission):
+    """Dependency factory: the current panel user must have this permission."""
+    async def check(user: RdlPanelUser = Depends(get_current_panel_user)) -> RdlPanelUser:
+        if not has_permission(user, permission):
+            raise ForbiddenError("You do not have permission for this action.")
+        return user 
+    
+    return check 
+
+async def get_depot_scope(
+    user: RdlPanelUser = Depends(get_current_panel_user),
+    db: AsyncSession = Depends(get_db),
+) -> DepotScope:
+    """Depots the current panel user may see."""
+    return await load_depot_scope(db, user)

@@ -14,6 +14,7 @@ from app.modules.auth.schemas import (
     RefreshResponse,
 )
 from app.modules.panel.models import RdlPanelUser
+from app.modules.panel.access import get_permissions
 
 router = APIRouter(prefix="/auth", tags=["panel-auth"])
 
@@ -63,5 +64,6 @@ async def get_me(current_user: RdlPanelUser = Depends(get_current_panel_user_all
             role_code=current_user.role_code,
             role_name=current_user.role.role_name,
             all_depot_access=current_user.role.all_depot_access,
+            permissions=sorted(get_permissions(current_user)),
         ),
     )
