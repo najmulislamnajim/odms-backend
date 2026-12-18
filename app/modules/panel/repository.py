@@ -20,9 +20,8 @@ async def get_panel_user_by_id(
 ) -> RdlPanelUser | None : 
     result = await db.execute(
         select(RdlPanelUser)
-        .options(joinedload(RdlPanelUser.role))
-        .where(RdlPanelUser.id == user_id)
         .options(joinedload(RdlPanelUser.role).selectinload(RdlRole.permissions))
+        .where(RdlPanelUser.id == user_id)
     )
     return result.scalar_one_or_none()
 
