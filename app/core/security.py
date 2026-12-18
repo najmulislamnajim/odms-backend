@@ -20,6 +20,7 @@ class AccessTokenClaims:
     """What a valid access token tells us: who it is, and which login session."""
     subject: str 
     session_id: int
+    must_reset: bool 
 
 def hash_password(password: str) -> str:
     """Hash a plain text password securely."""
@@ -29,13 +30,14 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a plain password against its hashed version."""
     return password_hash.verify(plain_password, hashed_password)
 
-def create_access_token(subject: str, token_type: TokenType, session_id: int) -> str:
+def create_access_token(subject: str, token_type: TokenType, session_id: int, must_reset: bool) -> str:
     """Create a signed JWT. subject = da_code for DA, str(user.id) for panel."""
     now = datetime.now(timezone.utc)
     payload = {
         "sub": subject,
         "type": token_type.value,
         "sid": session_id,
+        "rst": must_reset,
         "iat": now, 
         "exp": now + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
     }
@@ -49,14 +51,14 @@ def decode_access_token(token: str, expected_type: TokenType) -> AccessTokenClai
             settings.JWT_SECRET_KEY, 
             algorithms=[settings.JWT_ALGORITHM],
             # Reject tokens missing these, e.g. old tokens made before "type" existed
-            options={"require": ["exp", "sub", "type", "sid"]},
+            options={"require": ["exp", "sub", "type", "sid", "rst"]},
         ) 
     except jwt.InvalidTokenError:
         return None
     
     if payload["type"] != expected_type:
         return None
-    return AccessTokenClaims(subject=payload["sub"], session_id=payload["sid"])
+    return AccessTokenClaims(subject=payload["sub"], session_id=payload["sid"], must_reset=payload["rst"])
     
 def generate_refresh_token() -> str:
     """Generate a cryptographically secure random refresh token."""
