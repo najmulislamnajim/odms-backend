@@ -33,6 +33,7 @@ class RdlRole(Base, TimestampMixin):
     active: Mapped[bool] = mapped_column(Boolean, server_default=true())
 
     users: Mapped[list["RdlPanelUser"]] = relationship(back_populates="role")
+    permissions: Mapped[list["RdlRolePermission"]] = relationship(cascade="all, delete-orphan")
 
 class RdlPanelUser(Base, TimestampMixin):
     """Admin and depot panel account. Depot accounts use the depot_code as username."""
@@ -76,3 +77,13 @@ class RdlPanelUserDepot(Base, TimestampMixin):
         primary_key=True, index=True,
     )
     
+    
+class RdlRolePermission(Base, TimestampMixin):
+    """One permission granted to a role. Code come from app.modules.panel.permissions.Permission."""
+    __tablename__ = "rdl_role_permission"
+    role_code: Mapped[str] = mapped_column(
+        String(30), ForeignKey("rdl_role.role_code", ondelete="CASCADE"),
+        primary_key=True
+    )
+    # Plain string, not a DB enum or CHECK: adding a permission then needs no migration
+    permission_code: Mapped[str] = mapped_column(String(50), primary_key=True)
