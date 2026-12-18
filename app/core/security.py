@@ -26,6 +26,10 @@ def hash_password(password: str) -> str:
     """Hash a plain text password securely."""
     return password_hash.hash(password)
 
+# Checked when the account doesn't exist, so an unknown username takes as long as a
+# wrong password and response time doesn't reveal which accounts exist
+DUMMY_PASSWORD_HASH = hash_password("timing-safe-dummy-password")
+
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a plain password against its hashed version."""
     return password_hash.verify(plain_password, hashed_password)

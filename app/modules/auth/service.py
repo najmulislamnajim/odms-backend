@@ -13,15 +13,12 @@ from app.core.security import (
     hash_password,
     hash_refresh_token,
     verify_password,
-    TokenType
+    TokenType,
+    DUMMY_PASSWORD_HASH
 )
 from app.modules.auth.schemas import LoginResponse
 from app.modules.auth import repository as auth_repo
 from app.modules.users import repository as users_repo
-
-# Checked against when the DA does not exist, so an unknown da_code takes as
-# long as a wrong password and response time does not reveal valid codes.
-_DUMMY_HASH = hash_password("timing-safe-dummy-password")
 
 
 # ---------------------------------------------------------------------------
@@ -55,7 +52,7 @@ async def login(db: AsyncSession, da_code: str, password: str, force: bool) -> L
 
     # Always run one hash check, even for an unknown DA (see _DUMMY_HASH)
     password_ok = verify_password(
-        password, credential.password_hash if credential else _DUMMY_HASH
+        password, credential.password_hash if credential else DUMMY_PASSWORD_HASH
     )
     if credential is None or not password_ok:
         raise UnauthorizedError("Invalid da_code or password")
