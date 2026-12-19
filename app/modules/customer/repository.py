@@ -82,3 +82,4 @@ async def search_customers_for_da(
         .order_by(customer.shop_name)
         .limit(limit)
     )
+    return (await db.execute(stmt)).mappings.all()
