@@ -8,5 +8,5 @@ from app.modules.material.models import RplMaterialList  # noqa: F401
 from app.modules.depot.models import RdlDepotDailyActivity, RdlDepotDayClose, RdlDepotList, RdlPerformanceReportDaily, RdlRouteHistory, RdlRouteList  # noqa: F401
 from app.modules.notice.models import RdlAutoNoticeRule, RdlAutoNoticeRuleRun, RdlDepotNotice, RdlDepotNoticeTarget  # noqa: F401
 from app.modules.email.models import RdlAutoEmailRule, RdlAutoEmailRuleCc, RdlAutoEmailRuleRun, RdlEmailContact, RdlEmailLog, RdlEmailTemplate, RdlEmailTemplateAttachment  # noqa: F401
-from app.modules.panel.models import RdlPanelUser, RdlPanelUserDepot, RdlRole  # noqa: F401
+from app.modules.panel.models import RdlPanelUser, RdlPanelUserDepot, RdlRole, RdlRolePermission  # noqa: F401
 from app.modules.sync.models import RdlCustomerSyncReject, RdlDeliveryInfoSap, RdlSyncLog, RdlTransformSkip, RplSalesInfoSap  # noqa: F401

@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 # App Imports
 from app.db.session import get_db
-from app.modules.auth.dependencies import get_current_da
+from app.modules.auth.dependencies import get_current_da, get_current_da_allow_reset
 from app.modules.users.models import RdlUserList
 from app.modules.auth.schemas import (
     ChangePasswordRequest,
@@ -45,7 +45,7 @@ async def logout(payload: RefreshRequest, db: AsyncSession = Depends(get_db)):
 @router.post("/change-password", response_model=APIResponse)
 async def change_password(
     payload: ChangePasswordRequest,
-    current_da: RdlUserList = Depends(get_current_da),
+    current_da: RdlUserList = Depends(get_current_da_allow_reset),
     db: AsyncSession = Depends(get_db),
 ):
     """Change the authenticated DA's password and end all sessions."""
@@ -56,7 +56,7 @@ async def change_password(
 
 
 @router.get("/me", response_model=APIResponse[dict])
-async def get_me(current_da: RdlUserList = Depends(get_current_da)):
+async def get_me(current_da: RdlUserList = Depends(get_current_da_allow_reset)):
     """Return the authenticated DA's profile."""
     return APIResponse(
         message="Current user data",

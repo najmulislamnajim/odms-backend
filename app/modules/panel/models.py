@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, ForeignKey, Integer, String, false, true
+from sqlalchemy import Boolean, ForeignKey, Integer, String, false, true, Index, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base_class import Base
@@ -10,6 +10,30 @@ if TYPE_CHECKING:
     from app.modules.auth.models import RdlPanelCredential
     from app.modules.depot.models import RdlDepotList
 
+
+    
+class RdlRole(Base, TimestampMixin):
+    """Panel role. Names are corporate ranks; access comes from the flags, never the name."""
+
+    __tablename__ = "rdl_role"
+    __table_args__ = (
+        # At most one system role and one depot role, so code can find each by its flag
+        Index("uq_rdl_role_is_system", "is_system", unique=True, postgresql_where=text("is_system")),
+        Index("uq_rdl_role_is_depot", "is_depot", unique=True, postgresql_where=text("is_depot")),
+    )
+
+    role_code: Mapped[str] = mapped_column(String(30), primary_key=True)
+    role_name: Mapped[str] = mapped_column(String(50))
+    # True: sees every depot. False: only depots assigned in rdl_panel_user_depot
+    all_depot_access: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    # Developer role with every privilege (system-admin)
+    is_system: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    # Role given to auto-generated depot panel users (username = depot_code)
+    is_depot: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    active: Mapped[bool] = mapped_column(Boolean, server_default=true())
+
+    users: Mapped[list["RdlPanelUser"]] = relationship(back_populates="role")
+    permissions: Mapped[list["RdlRolePermission"]] = relationship(cascade="all, delete-orphan")
 
 class RdlPanelUser(Base, TimestampMixin):
     """Admin and depot panel account. Depot accounts use the depot_code as username."""
@@ -54,17 +78,12 @@ class RdlPanelUserDepot(Base, TimestampMixin):
     )
     
     
-class RdlRole(Base, TimestampMixin):
-    """Panel role. Names are corporate ranks; access comes from the flags, never the name."""
-
-    __tablename__ = "rdl_role"
-
-    role_code: Mapped[str] = mapped_column(String(30), primary_key=True)
-    role_name: Mapped[str] = mapped_column(String(50))
-    # True: sees every depot. False: only depots assigned in rdl_panel_user_depot
-    all_depot_access: Mapped[bool] = mapped_column(Boolean, server_default=false())
-    # Developer role with every privilege (system-admin)
-    is_system: Mapped[bool] = mapped_column(Boolean, server_default=false())
-    active: Mapped[bool] = mapped_column(Boolean, server_default=true())
-
-    users: Mapped[list["RdlPanelUser"]] = relationship(back_populates="role")
+class RdlRolePermission(Base, TimestampMixin):
+    """One permission granted to a role. Code come from app.modules.panel.permissions.Permission."""
+    __tablename__ = "rdl_role_permission"
+    role_code: Mapped[str] = mapped_column(
+        String(30), ForeignKey("rdl_role.role_code", ondelete="CASCADE"),
+        primary_key=True
+    )
+    # Plain string, not a DB enum or CHECK: adding a permission then needs no migration
+    permission_code: Mapped[str] = mapped_column(String(50), primary_key=True)
