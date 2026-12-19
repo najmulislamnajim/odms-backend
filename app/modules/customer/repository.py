@@ -70,8 +70,8 @@ async def search_customers_for_da(
             customer.route_code,
             is_delivery_pending,
             is_collection_pending,
-            has_due.label("has_due"),
-            has_location.label("has_location"),
+            has_due,
+            has_location,
         )
         .join(RdlRouteList, RdlRouteList.route_code == customer.route_code)
         .where(
