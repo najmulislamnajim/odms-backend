@@ -34,20 +34,20 @@ async def search_customers_for_da(
 
     # Each flag is a correlated EXISTS: checked per customer row, 
     # and the database stops at the first matching invoice.
-    delivery_pending = exists().where(
+    is_delivery_pending = exists().where(
         invoice.customer_id == customer.customer_id,
         invoice.da_code == da_code,
         invoice.billing_date == today,
         invoice.delivery_status.is_(False),
-    )
-    collection_pending = exists().where(
+    ).label("is_delivery_pending")
+    is_collection_pending = exists().where(
         invoice.customer_id == customer.customer_id,
         invoice.da_code == da_code,
         invoice.billing_date == today,
         invoice.delivery_status.is_(True),
         invoice.cash_collection_status.is_(False),
         invoice.due_value > 0,
-    )
+    ).label("is_collection_pending")
     # Older unpaid invoices of this customer, whichever DA delivered them 
     has_due = exists().where(
         invoice.customer_id == customer.customer_id,
@@ -55,10 +55,10 @@ async def search_customers_for_da(
         invoice.delivery_status.is_(True),
         invoice.cash_collection_status.is_(False),
         invoice.due_value > 0, 
-    )
+    ).label("has_due")
     has_location = exists().where(
         RdlCustomerLocation.customer_id == customer.customer_id
-    )
+    ).label("has_location")
 
     stmt = (
         select(
@@ -68,10 +68,10 @@ async def search_customers_for_da(
             customer.street.label("address"),
             customer.mobile_no, 
             customer.route_code,
-            delivery_pending.label("is_delivery_pending"),
-            collection_pending.label("is_collection_pending"),
-            has_due.label("has_due"),
-            has_location.label("has_location"),
+            is_delivery_pending,
+            is_collection_pending,
+            has_due,
+            has_location,
         )
         .join(RdlRouteList, RdlRouteList.route_code == customer.route_code)
         .where(
@@ -79,7 +79,12 @@ async def search_customers_for_da(
             customer.active.is_(True),
             _search_condition(term),
         )
-        .order_by(customer.shop_name)
+        .order_by(
+            is_delivery_pending.desc(),
+            is_collection_pending.desc(),
+            has_due.desc(),
+            customer.shop_name
+        )
         .limit(limit)
     )
     return (await db.execute(stmt)).mappings().all()
