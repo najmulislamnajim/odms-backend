@@ -19,6 +19,15 @@ if TYPE_CHECKING:
     
 class RplCustomerList(Base, TimestampMixin):
     __tablename__ = "rpl_customer_list"
+    __table_args__ = (
+        # Trigram index so ILIKE '%term%' on shop name can use an index (needs pg_trgm)
+        Index(
+            "ix_customer_shop_name_trgm",
+            "shop_name",
+            postgresql_using="gin",
+            postgresql_ops={"shop_name": "gin_trgm_ops"},
+        ),
+    )
 
     customer_id: Mapped[str] = mapped_column(String(10), primary_key=True)
     shop_name: Mapped[str] = mapped_column(String(100))
